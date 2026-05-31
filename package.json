@@ -1,0 +1,32 @@
+{
+  "name": "solana-sniper",
+  "version": "1.0.0",
+  "description": "Pump.fun sniper bot - Phase 1",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "ts-node src/index.ts",
+    "buy": "ts-node src/buy.ts",
+    "sell": "ts-node src/sell.ts",
+    "balance": "ts-node src/balance.ts",
+    "help": "ts-node src/help.ts",
+    "build": "tsc",
+    "deploy": "python deploy.py",
+    "deploy:env": "python deploy.py --env-only",
+    "logs": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"pm2 logs sniper\"",
+    "status": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"pm2 status && tail -5 /root/sniper/trades.log\""
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.30.1",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.95.3",
+    "axios": "^1.7.7",
+    "bs58": "^5.0.0",
+    "dotenv": "^16.4.5",
+    "pumpdotfun-sdk": "^1.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.0"
+  }
+}
