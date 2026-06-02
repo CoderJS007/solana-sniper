@@ -9,6 +9,7 @@ import {
   STOP_LOSS_GRACE_MS,
   STOP_LOSS_PCT,
   TP_LEVELS,
+  DRY_RUN,
 } from './config';
 
 const SOL_MINT         = 'So11111111111111111111111111111111111111112';
@@ -117,7 +118,29 @@ async function evaluateAndAct(
   // Setting to far-future means the debounce blocks ALL new events while sell is in flight.
   // Reset to `now` on failure so normal retry resumes; on success, position is removed.
   pos.lastSellAttemptAt = now + 60_000;
-  logger.info('auto_sell_trigger', { name: pos.name, reason, tokensToSell: tokensToSell.toString() });
+  logger.info('auto_sell_trigger', { name: pos.name, reason, tokensToSell: tokensToSell.toString(), dryRun: DRY_RUN });
+
+  // ── Dry-run: log the simulated sell without sending a transaction ──
+  if (DRY_RUN) {
+    const solBack    = (Number(currentForRemaining) / LAMPORTS_PER_SOL).toFixed(4);
+    const solSpent   = (Number(pos.entryLamports) / LAMPORTS_PER_SOL).toFixed(4);
+    const holdSec    = Math.round(elapsed / 1000);
+    console.log(`\x1b[35m[DRY SELL]\x1b[0m ${pos.name} | ${reason} | pnl=${pnlPct.toFixed(1)}% ~${solBack} SOL back`);
+    logger.trade('dry_sell', {
+      mint: mintKey, name: pos.name, reason,
+      pnlPct:   pnlPct.toFixed(1),
+      solSpent, solBack,
+      holdSec,
+      outcome:  pnlPct >= 0 ? 'profit' : 'loss',
+    });
+    if (isFullExit) {
+      removePosition(mintKey);
+    } else {
+      pos.tpLevel++;
+      pos.tokenAmount -= tokensToSell;
+    }
+    return;
+  }
 
   const sig = await sellToken(sdk, connection, new PublicKey(mintKey), tokensToSell, pos.name);
 
@@ -132,7 +155,6 @@ async function evaluateAndAct(
       pos.tokenAmount -= tokensToSell;
     }
   } else {
-    // Sell failed — unlock so the next tradeEvent can retry promptly
     pos.lastSellAttemptAt = now;
   }
 }

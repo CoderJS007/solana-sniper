@@ -13,7 +13,12 @@
     "deploy": "python deploy.py",
     "deploy:env": "python deploy.py --env-only",
     "logs": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"pm2 logs sniper\"",
-    "status": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"pm2 status && tail -5 /root/sniper/trades.log\""
+    "status": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"pm2 status && tail -5 /root/sniper/trades.log\"",
+    "drain": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"touch /root/sniper/drain.flag && echo '[DRAIN] Enabled — no new buys, existing positions will close by bot rules'\"",
+    "drain:cancel": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"rm -f /root/sniper/drain.flag && echo '[DRAIN] Cancelled — resuming normal operation'\"",
+    "vps:stop": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"pm2 stop sniper && echo '[VPS] Bot stopped'\"",
+    "vps:start": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"pm2 start sniper && echo '[VPS] Bot started'\"",
+    "vps:restart": "ssh -i %USERPROFILE%\\.ssh\\sniper_vps root@2.25.154.90 \"pm2 restart sniper && echo '[VPS] Bot restarted'\""
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.30.1",
@@ -22,10 +27,12 @@
     "axios": "^1.7.7",
     "bs58": "^5.0.0",
     "dotenv": "^16.4.5",
-    "pumpdotfun-sdk": "^1.4.2"
+    "pumpdotfun-sdk": "^1.4.2",
+    "ws": "^8.21.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/ws": "^8.18.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.6.0"
   }

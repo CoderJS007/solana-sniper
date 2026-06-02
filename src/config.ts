@@ -46,6 +46,21 @@ export const METADATA_TIMEOUT_MS = parseInt(process.env.METADATA_TIMEOUT_MS ?? '
 // Skip Twitter/website check entirely — buys every new launch, maximum speed
 export const SKIP_METADATA_FILTER = process.env.SKIP_METADATA_FILTER === 'true';
 
+// Dry-run mode — detect and simulate everything but never send real transactions.
+// Safe for testing filters and settings without spending SOL.
+export const DRY_RUN = process.env.DRY_RUN === 'true';
+
+// PumpPortal WebSocket — richer events with MC + reserves + creator buy (no RPC needed)
+export const PUMPPORTAL_WS = process.env.PUMPPORTAL_WS ?? 'wss://pumpportal.fun/api/data';
+
+// Block if creator bought more than this % of the bonding curve at launch
+// (pump.fun genesis virtual SOL = ~30 SOL → 10% = 3 SOL initial buy = suspicious)
+export const MAX_CREATOR_BUY_PCT = parseFloat(process.env.MAX_CREATOR_BUY_PCT ?? '10');
+
+// Only snipe genesis-price tokens — skip if already pumped above this MC (in SOL)
+// pump.fun genesis MC ≈ 28 SOL. 50 SOL = ~1.8x already moved before we see it.
+export const MAX_ENTRY_MC_SOL = parseFloat(process.env.MAX_ENTRY_MC_SOL ?? '50');
+
 // ── Auto-sell settings ───────────────────────────────────────────────────────
 
 // Sell ALL if no meaningful movement (< 10% gain) within this window

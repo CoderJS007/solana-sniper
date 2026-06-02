@@ -2,6 +2,7 @@ import { Connection, PublicKey } from '@solana/web3.js';
 import { getAssociatedTokenAddress, TOKEN_PROGRAM_ID, TOKEN_2022_PROGRAM_ID } from '@solana/spl-token';
 import fs from 'fs';
 import path from 'path';
+import { DRY_RUN } from './config';
 
 export interface Position {
   mint:              string;
@@ -51,6 +52,7 @@ function fromJSON(p: PositionJSON): Position {
 }
 
 function savePositions(): void {
+  if (DRY_RUN) return; // never persist simulated positions to disk
   try {
     const data = Array.from(positions.values()).map(toJSON);
     fs.writeFileSync(STORE_FILE, JSON.stringify(data, null, 2));
